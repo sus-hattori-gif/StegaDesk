@@ -1,0 +1,567 @@
+{
+ "menu": "📚 *Steganography Learning Center*\n\nWelcome! Choose a topic to learn the theory and practice of hiding secrets in plain sight.\n\n📖 *What is Steganography?* — The concept & history\n📝 *Text Methods* — ZWC, SNOW, Acrostic, Homoglyph, VS, Emoji\n🖼️ *Image & Audio* — LSB encoding, depth, secure mode, audio\n🔒 *Security* — Steganalysis, detection, countermeasures\n🛡️ *Best Practices* — How to stay safe\n\nTap a topic to start learning 👇",
+ "pages": {
+  "what": {
+   "title": "what",
+   "text": "📖 *What is Steganography?*\n\nSteganography is the art of hiding a secret message inside something that looks completely ordinary. The word comes from Greek: *steganos* (covered) + *graphein* (to write).\n\nUnlike *cryptography* (which scrambles data so it looks random), steganography makes the data *invisible* — nobody knows there's a secret at all.\n\n💡 *Think of it this way:*\n• Cryptography = putting a letter in a locked box\n• Steganography = hiding the letter inside a book nobody would check\n\nThe best approach? *Use both!* Encrypt first, then hide. That's exactly what our 🔒 Secure Image mode does.",
+   "links": []
+  },
+  "history": {
+   "title": "history",
+   "text": "📜 *History of Steganography*\n\n*Ancient Greece (440 BC):*\nHistiaeus tattooed a message on a slave's shaved head, waited for hair to regrow, then sent him as a messenger.\n\n*World War II:*\nMicrodots — shrinking photographs to the size of a period. Invisible letters written between lines of innocent text.\n\n*Modern Digital:*\n• 1990s: LSB encoding in digital images\n• 1999: SNOW algorithm (whitespace steganography)\n• 2000s: Zero-width Unicode characters\n• 2010s: Steganography in social media, VoIP, blockchain\n\nStegaBot implements *multiple classical techniques* adapted for the Telegram era.",
+   "links": []
+  }
+ },
+ "topics": {
+  "text_overview": {
+   "title": "📝 Text Steganography",
+   "text": "📝 *Text Steganography Overview*\n\nText steganography hides data inside ordinary-looking text. StegaBot supports *6 methods*, each with different trade-offs.\n\n🔹 *Zero-Width Characters (ZWC)*\nInvisible Unicode characters between letters.\nCapacity: ~1 bit per cover character.\n\n🔹 *SNOW (Whitespace)*\nSpaces and tabs at line endings.\nCapacity: low, fragile but classic.\n\n🔹 *Acrostic*\nFirst letters of each word spell the secret.\nCapacity: 1 char per word, very robust.\n\n🔹 *Homoglyph*\nSwap Latin letters with identical Cyrillic twins.\nCapacity: 1 bit per swappable letter.\n\n🔹 *Variation Selector*\nInvisible Unicode VS chars after word boundaries.\nCapacity: 1 byte per word — 8× higher than ZWC!\n\n🔹 *Emoji Steganography*\nData encoded in emoji sequences from a 64-emoji pool.\nCapacity: ~1 byte per emoji, pure emoji output.\n\nTap any method below to learn the theory 👇",
+   "links": [
+    [
+     [
+      "🔹 ZWC Deep Dive",
+      "zwc"
+     ],
+     [
+      "🔹 SNOW Deep Dive",
+      "snow"
+     ]
+    ],
+    [
+     [
+      "🔹 Acrostic Deep Dive",
+      "acrostic"
+     ],
+     [
+      "🔹 Homoglyph Deep Dive",
+      "homoglyph"
+     ]
+    ],
+    [
+     [
+      "🔹 Variation Selector",
+      "variation_selector"
+     ],
+     [
+      "🔹 Emoji Steganography",
+      "emoji_stego"
+     ]
+    ],
+    [
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "zwc": {
+   "title": "🔹 Zero-Width Characters — Theory",
+   "text": "🔹 *Zero-Width Characters (ZWC)*\n\n*The Idea:*\nUnicode has invisible characters that take up zero space on screen. Nobody can see them, but computers treat them as real characters.\n\n*Characters Used:*\n• `U+200B` — Zero-Width Space (bit 0)\n• `U+200C` — Zero-Width Non-Joiner (bit 1)\n• `U+200D` — Zero-Width Joiner (separator)\n• `U+FEFF` — Zero-Width No-Break Space (separator)\n\n*How Encoding Works:*\n1. Convert secret text → binary (UTF-8)\n2. Each `0` bit → U+200B\n3. Each `1` bit → U+200C\n4. Insert these between characters of your cover text\n\n*Example:*\nCover: `Hello`\nSecret: `H` (binary: 01001000)\nResult: `H[0]e[1]l[0]l[0]o[1][0][0][0]`\n(The [brackets] represent invisible ZWC characters)\n\n*Capacity:*\nFor a 100-character cover text, you can hide ~100 bits = 12 characters.\n\n*Why It Works on Telegram:*\nTelegram preserves all Unicode characters in messages, including invisible ones. The message looks completely normal.",
+   "links": [
+    [
+     [
+      "🔬 Detection Methods",
+      "zwc_detect"
+     ],
+     [
+      "⚡ Try It Now",
+      "zwc_try"
+     ]
+    ],
+    [
+     [
+      "📝 Text Methods",
+      "text_overview"
+     ],
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "zwc_detect": {
+   "title": "🔬 ZWC Detection",
+   "text": "🔬 *How ZWC Steganography Can Be Detected*\n\nWhile invisible to humans, ZWC can be found by machines:\n\n*1. Unicode Scanner*\nSimply search for U+200x characters. Any message with multiple zero-width characters is suspicious.\n\n*2. Character Frequency Analysis*\nNormal text has predictable character patterns. ZWC-encoded text has 'noise' between characters.\n\n*3. Byte-Level Inspection*\nCopy the text to a hex editor. ZWC characters show up as distinct byte sequences (E2 80 8B, E2 80 8C).\n\n*Countermeasures:*\n• Use fewer ZWC characters (shorter secrets)\n• Mix with other Unicode formatting characters\n• Combine with encryption (hide encrypted data)\n\n*Bottom line:* ZWC is stealthy against casual inspection but detectable with dedicated tools.",
+   "links": [
+    [
+     [
+      "🔹 Back to ZWC",
+      "zwc"
+     ],
+     [
+      "📝 Text Methods",
+      "text_overview"
+     ]
+    ]
+   ]
+  },
+  "zwc_try": {
+   "title": "⚡ Try ZWC Encoding",
+   "text": "⚡ *Try Zero-Width Encoding Yourself*\n\nReady to hide a message? Here's how:\n\n*Step 1:* Send /encode\n*Step 2:* Choose \"Zero-Width\" method\n*Step 3:* Type your cover text (the visible message)\n*Step 4:* Type your secret (the hidden message)\n*Step 5:* Send the result to anyone!\n\n*To decode:*\nSend /decode and paste the message with hidden data.\n\n*Pro tips:*\n• Longer cover text = longer secret capacity\n• Add /encrypt on for extra security\n• Works perfectly in Telegram, WhatsApp, most websites\n\nTry it now! 👉 /encode",
+   "links": [
+    [
+     [
+      "🔹 Back to ZWC",
+      "zwc"
+     ],
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "snow": {
+   "title": "🔹 SNOW — Whitespace Steganography",
+   "text": "🔹 *SNOW — Whitespace Steganography*\n\n*The Idea:*\nTrailing spaces and tabs at the end of lines are invisible. Most editors strip them, but in certain contexts (like code blocks or raw text), they survive.\n\n*SNOW Algorithm (Matthew Kwan, 1999):*\n• Space = bit `0`\n• Tab = bit `1`\n• Consecutive whitespace at line ends encodes the secret\n\n*How It Works:*\n1. Convert secret to binary\n2. At the end of each line, append spaces/tabs\n3. 7 spaces + tab + 3 spaces = `0000000 1 000`\n\n*Example:*\n```\nHello world       \t  \nHow are you?   \t \n```\n(The trailing whitespace after each line is the hidden data)\n\n*Capacity:* Very low — 1 bit per line.\nA 10-line text hides only 10 bits ≈ 1 character.\n\n*Limitations:*\n• ⚠️ On Telegram: only works inside ```code blocks```\n• Many editors strip trailing whitespace automatically\n• Destroyed by most text processing tools\n\n*Best for:* Short secrets in code/config file sharing.",
+   "links": [
+    [
+     [
+      "⚡ Try SNOW",
+      "snow_try"
+     ],
+     [
+      "📝 Text Methods",
+      "text_overview"
+     ]
+    ],
+    [
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "snow_try": {
+   "title": "⚡ Try SNOW Encoding",
+   "text": "⚡ *Try SNOW Encoding Yourself*\n\n*Step 1:* Send /encode\n*Step 2:* Choose \"SNOW / Whitespace\" method\n*Step 3:* Type your cover text\n*Step 4:* Type your secret\n\n⚠️ *Important:* The result will contain trailing whitespace. Send it inside a code block (```) for best results on Telegram.\n\nTo decode: /decode and paste the text.\n\nTry it now! 👉 /encode",
+   "links": [
+    [
+     [
+      "🔹 Back to SNOW",
+      "snow"
+     ],
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "acrostic": {
+   "title": "🔹 Acrostic — First-Letter Encoding",
+   "text": "🔹 *Acrostic Steganography*\n\n*The Idea:*\nThe first letter of each word in the cover text spells out your secret message. This is the *oldest* steganography technique — used since ancient Greece!\n\n*How It Works:*\n1. Take secret: `HI`\n2. Generate sentence where first letters = H, I\n3. Result: \"*H*appy *I*ndependence day!\"\n\n*The bot's approach:*\nStegaBot has a word bank and generates sentences where the first letter of each word matches your secret. It tries to make grammatically sensible text.\n\n*Capacity:* 1 character per word in the cover text.\nA 20-word sentence hides 20 characters.\n\n*Strengths:*\n• ✅ Survives ANY copy-paste, reformat, compression\n• ✅ Works everywhere — text, email, social media\n• ✅ Humans rarely notice unless they look for it\n\n*Weaknesses:*\n• Generated text may sound unnatural\n• Cover text is created by the bot, not user-provided\n• If someone reads first letters, they'll find the secret\n\n*Famous examples:*\n• Edgar Allan Poe used acrostics in poems\n• Medieval monks hid messages in hymn texts\n• Modern: used in song lyrics, book dedications",
+   "links": [
+    [
+     [
+      "⚡ Try Acrostic",
+      "acrostic_try"
+     ],
+     [
+      "📝 Text Methods",
+      "text_overview"
+     ]
+    ],
+    [
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "acrostic_try": {
+   "title": "⚡ Try Acrostic Encoding",
+   "text": "⚡ *Try Acrostic Encoding Yourself*\n\n*Step 1:* Send /encode\n*Step 2:* Choose \"Acrostic\" method\n*Step 3:* The bot asks for your secret directly (no cover text needed)\n*Step 4:* Type your secret message\n*Step 5:* Bot generates a sentence!\n\n*Example:*\nSecret: `HELLO`\nResult: \"*H*appy *E*lephants *L*ove *L*arge *O*ranges\"\n\nThe receiver reads the first letters of each word to find the secret.\n\nTry it now! 👉 /encode",
+   "links": [
+    [
+     [
+      "🔹 Back to Acrostic",
+      "acrostic"
+     ],
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "homoglyph": {
+   "title": "🔹 Homoglyph — Visual Substitution",
+   "text": "🔹 *Unicode Homoglyph Steganography*\n\n*The Idea:*\nMany Unicode characters look *identical* to Latin letters but are completely different characters. Humans can't tell them apart — machines can.\n\n*Homoglyph Pairs Used:*\n• `a` (Latin) ↔ `а` (Cyrillic) — U+0430\n• `e` (Latin) ↔ `е` (Cyrillic) — U+0435\n• `o` (Latin) ↔ `о` (Cyrillic) — U+043E\n• `p` (Latin) ↔ `р` (Cyrillic) — U+0440\n• `c` (Latin) ↔ `с` (Cyrillic) — U+0441\n• `x` (Latin) ↔ `х` (Cyrillic) — U+0445\n\n*How It Works:*\n1. Convert secret to binary\n2. For each eligible letter in the cover text:\n   • Bit `0` → keep Latin letter\n   • Bit `1` → replace with Cyrillic twin\n3. Result looks identical but encodes bits\n\n*Example:*\nCover: `the cat`\nSecret: `hi` (binary: 01101000 01101001)\nResult: `thе саt` (е, с, а are Cyrillic!)\n\n*Capacity:* 1 bit per eligible letter.\nOnly 6 letters (a, e, o, p, c, x) can carry data.\n\n*Detection:*\n• Unicode scanners can flag Cyrillic in Latin text\n• Some security tools specifically check for homoglyphs\n• Domain names use similar tricks (phishing!)",
+   "links": [
+    [
+     [
+      "⚡ Try Homoglyph",
+      "homoglyph_try"
+     ],
+     [
+      "📝 Text Methods",
+      "text_overview"
+     ]
+    ],
+    [
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "homoglyph_try": {
+   "title": "⚡ Try Homoglyph Encoding",
+   "text": "⚡ *Try Homoglyph Encoding Yourself*\n\n*Step 1:* Send /encode\n*Step 2:* Choose \"Homoglyph\" method\n*Step 3:* Type cover text (must contain a, e, o, p, c, or x)\n*Step 4:* Type your secret\n\n⚠️ *Note:* The cover text needs eligible letters (a, e, o, p, c, x). If there aren't enough, the bot will tell you.\n\nTo decode: /decode and paste the text.\n\nTry it now! 👉 /encode",
+   "links": [
+    [
+     [
+      "🔹 Back to Homoglyph",
+      "homoglyph"
+     ],
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "image_overview": {
+   "title": "🖼️ Image & Audio Steganography",
+   "text": "🖼️ *Image & Audio Steganography Overview*\n\nImages and audio are made of *samples*. Each sample is a number we can modify at the bit level.\n\n*Images:* Pixels have R, G, B values (0-255). Changing the *last bit* is invisible to the eye.\n\n*Audio:* WAV samples are 16-bit integers. Changing the LSB is inaudible.\n\nStegaBot offers:\n• 🔓 *Image Standard LSB* — quick hide, no passphrase\n• 🔒 *Image Secure LSB* — AES-128 + scrambled pixels\n• 🎵 *Audio LSB* — hide data in WAV audio files\n\nTap a topic below to learn more 👇",
+   "links": [
+    [
+     [
+      "🔬 How LSB Works",
+      "lsb_how"
+     ],
+     [
+      "📊 Depth & Capacity",
+      "lsb_depth"
+     ]
+    ],
+    [
+     [
+      "🔒 Secure Mode",
+      "secure_mode"
+     ],
+     [
+      "🎵 Audio LSB",
+      "audio_lsb"
+     ]
+    ],
+    [
+     [
+      "⚠️ Common Mistakes",
+      "image_mistakes"
+     ]
+    ],
+    [
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "lsb_how": {
+   "title": "🔬 How LSB Encoding Works",
+   "text": "🔬 *LSB Encoding — Step by Step*\n\n*The Pixel:*\nEach pixel = 3 bytes (R, G, B), each 0-255.\nA 100×100 image = 10,000 pixels = 30,000 bytes.\n\n*The Bit:*\nEach byte = 8 bits. The *last* bit (LSB) is the least important.\nChanging bit 0 of 142 (`10001110`) → 143 (`10001111`)\nChanging bit 0 of 143 (`10001111`) → 142 (`10001110`)\n\n*Encoding Process:*\n1. Take secret text → convert to binary\n2. For each pixel, for each channel (R, G, B):\n   • Clear the LSB: `value & 0xFE`\n   • Set it to the secret bit: `| secret_bit`\n3. Save as PNG (lossless!)\n\n*Decoding Process:*\n1. Read each pixel's R, G, B values\n2. Extract the LSB: `value & 1`\n3. Reassemble bits → bytes → text\n\n*Header Format (Standard Mode):*\nFirst 64 bits contain metadata:\n• Magic: `LS` (identifies stego data)\n• Version, flags (depth, compression)\n• Payload length (32 bits)\n\nThe decoder reads the header first, then extracts exactly the right number of bits for the secret.",
+   "links": [
+    [
+     [
+      "📊 Depth & Capacity",
+      "lsb_depth"
+     ],
+     [
+      "🔒 Secure Mode",
+      "secure_mode"
+     ]
+    ],
+    [
+     [
+      "🖼️ Image Overview",
+      "image_overview"
+     ],
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "lsb_depth": {
+   "title": "📊 LSB Depth & Capacity",
+   "text": "📊 *LSB Depth & Capacity*\n\n*Depth = how many bits per channel to use.*\n\n🔹 *Depth 1 (Safe)* — 1 bit per channel\n• Changes: ±1 per color value (invisible)\n• Capacity: `(width × height × 3) ÷ 8` bytes\n• 512×512 image → ~96 KB\n• Undetectable by visual inspection\n\n🔹 *Depth 2 (Medium)* — 2 bits per channel\n• Changes: ±3 per color value (still invisible)\n• Capacity: 2× depth 1 → ~192 KB\n• Very hard to detect\n\n🔹 *Depth 3 (Max)* — 3 bits per channel\n• Changes: ±7 per color value (barely visible)\n• Capacity: 3× depth 1 → ~288 KB\n• Detectable by statistical analysis\n\n*Capacity Table (pre-gzip):*\n• 200×200 @ depth 1 → ~15,000 chars\n• 200×200 @ depth 2 → ~30,000 chars\n• 200×200 @ depth 3 → ~45,000 chars\n• 512×512 @ depth 1 → ~98,000 chars\n\n*Gzip compression* is applied automatically for secrets over 50 bytes — text typically compresses 40-60%.\n\n*Rule of thumb:* Use depth 1 unless you need more space.",
+   "links": [
+    [
+     [
+      "🔬 How LSB Works",
+      "lsb_how"
+     ],
+     [
+      "🔒 Secure Mode",
+      "secure_mode"
+     ]
+    ],
+    [
+     [
+      "🖼️ Image Overview",
+      "image_overview"
+     ],
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "secure_mode": {
+   "title": "🔒 Secure Image Mode",
+   "text": "🔒 *Secure Image Mode — Deep Dive*\n\nStandard LSB has weaknesses:\n• Magic header `LS` = instant detection\n• Always starts at pixel 0\n• Sequential pixel modification (detectable pattern)\n\n*Secure mode fixes all three:*\n\n*1. PBKDF2 Key Derivation*\nYour passphrase + random salt → 100,000 rounds of SHA-256 → cryptographic keys. Resistant to brute-force.\n\n*2. No Magic Header*\nEverything (header + payload) is encrypted with Fernet (AES-128-CBC + HMAC). No plaintext markers at all.\n\n*3. Passphrase-Derived Start Position*\nPBKDF2 output determines which pixel to start from. Without the passphrase, you don't know where to look.\n\n*4. Scrambled Pixel Order*\nKey-derived PRNG shuffles which pixels get modified. Instead of sequential (0, 1, 2, 3...), data is spread across the image in a random-looking pattern.\n\n*Decode Strategy:*\nTries all 6 combinations (depth 1/2/3 × RGB/RGBA) until Fernet decryption succeeds. First match wins.\n\n*Security Properties:*\n• Same image + different passphrases → completely different results\n• Wrong passphrase → HMAC fails → can't confirm data exists\n• No magic header → can't tell stego from normal image\n• Scrambled pixels → harder statistical detection",
+   "links": [
+    [
+     [
+      "⚠️ Common Mistakes",
+      "image_mistakes"
+     ],
+     [
+      "🔬 How LSB Works",
+      "lsb_how"
+     ]
+    ],
+    [
+     [
+      "🖼️ Image Overview",
+      "image_overview"
+     ],
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "image_mistakes": {
+   "title": "⚠️ Common Image Stegano Mistakes",
+   "text": "⚠️ *Common Mistakes & How to Avoid Them*\n\n*1. Sending as Photo (not Document)* 📸\nTelegram compresses photos → destroys LSB data!\n✅ *Always* send stego images as 📎 documents.\n\n*2. Using JPEG Format* 🖼️\nJPEG is lossy — it changes pixel values on save.\n✅ *Always* use PNG (lossless format).\n\n*3. Editing the Stego Image* ✂️\nCropping, resizing, filters — all change pixels.\n✅ Never edit a stego image before decoding.\n\n*4. Screenshot Instead of Download* 📱\nScreenshots re-encode the image (usually JPEG).\n✅ Download the original file.\n\n*5. Not Sharing the Passphrase* 🔑\nIf using secure mode, the recipient needs the passphrase.\n✅ Share it privately (separate channel, in person).\n\n*6. Using a Weak Passphrase* 📝\n\"password123\" can be brute-forced.\n✅ Use 12+ characters with mixed types.\n\n*The Golden Rule:*\nSte → send as 📎 PNG → recipient downloads → decode\nNever compress, never screenshot, never edit.",
+   "links": [
+    [
+     [
+      "🔒 Secure Mode",
+      "secure_mode"
+     ],
+     [
+      "📊 Depth & Capacity",
+      "lsb_depth"
+     ]
+    ],
+    [
+     [
+      "🖼️ Image Overview",
+      "image_overview"
+     ],
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "security": {
+   "title": "🔒 Security & Steganalysis",
+   "text": "🔒 *Security & Steganalysis*\n\n*Steganalysis* = the science of detecting hidden data.\n\n*Can someone detect steganography?*\nYes — but it depends on the method and how it's used.\n\n*Detection Methods:*\n• *Visual inspection* — looking for artifacts\n• *Statistical analysis* — chi-square, RS analysis\n• *Unicode scanning* — finding zero-width characters\n• *Byte-level analysis* — hex editors, binary comparison\n\n*Our Security Layers:*\n• AES-128 encryption (before hiding)\n• PBKDF2 key derivation (100k iterations)\n• No magic headers (secure image mode)\n• Scrambled pixel order (statistical resistance)\n\nTap a topic to learn more 👇",
+   "links": [
+    [
+     [
+      "🔬 Steganalysis Explained",
+      "steganalysis"
+     ],
+     [
+      "🛡️ Best Practices",
+      "best_practices"
+     ]
+    ],
+    [
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "steganalysis": {
+   "title": "🔬 Steganalysis — How Detection Works",
+   "text": "🔬 *Steganalysis — How Detection Works*\n\nSteganalysis is the opposite of steganography — finding hidden data where it shouldn't be.\n\n*Statistical Methods for Images:*\n\n*1. Chi-Square Attack*\nLSB embedding changes the statistical distribution of pixel values. Chi-square test detects this shift.\n• Works best against depth ≥ 2\n• Depth 1 is much harder to detect\n\n*2. RS Analysis (Regular-Singular)*\nAnalyzes pixel groups to estimate the percentage of modified pixels. Can detect even partial embedding.\n\n*3. Sample Pair Analysis*\nLooks at pairs of adjacent pixels for anomalies in their least significant bits.\n\n*What Our Secure Mode Does Against This:*\n• Scrambled pixels → changes are spread across image\n• No sequential pattern → harder for RS analysis\n• Depth 1 → below chi-square detection threshold\n• Encrypted payload → looks like random noise\n\n*For Text Methods:*\n• ZWC: detectable by Unicode scanning\n• SNOW: detectable by whitespace analysis\n• Acrostic: only if someone reads first letters\n• Homoglyph: detectable by Unicode comparison\n\n*Bottom line:* No steganography is 100% undetectable. The goal is to make detection *impractical*.",
+   "links": [
+    [
+     [
+      "🛡️ Best Practices",
+      "best_practices"
+     ],
+     [
+      "🔒 Security Overview",
+      "security"
+     ]
+    ],
+    [
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "best_practices": {
+   "title": "🛡️ Best Practices",
+   "text": "🛡️ *Steganography Best Practices*\n\n*1. Layer Your Security*\nEncrypt FIRST, then hide. If steganography is detected, the data is still encrypted. Our secure mode does this.\n\n*2. Use Appropriate Methods*\n• Quick message to a friend → ZWC (fast, easy)\n• Need to survive reformatting → Acrostic\n• Hiding large data → Image LSB\n• Maximum security → Image LSB Secure + strong passphrase\n\n*3. Don't Reuse Patterns*\nUsing the same method repeatedly makes detection easier. Switch methods between messages.\n\n*4. Keep Secrets Short*\nShorter secrets = less modification = harder to detect. Compress and encrypt before hiding.\n\n*5. Share Passphrases Securely*\nNever send the passphrase in the same channel as the stego content. Use a different app, meet in person, or use a pre-shared key.\n\n*6. Verify Before Sharing*\nAlways decode your own stego message before sending. Make sure the roundtrip works!\n\n*7. Consider the Channel*\n• Telegram: compresses photos, preserves documents\n• Email: preserves attachments, may strip whitespace\n• WhatsApp: heavily compresses images\n• Social media: always compresses uploads",
+   "links": [
+    [
+     [
+      "🔬 Steganalysis",
+      "steganalysis"
+     ],
+     [
+      "🔒 Security Overview",
+      "security"
+     ]
+    ],
+    [
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "variation_selector": {
+   "title": "🔹 Unicode Variation Selector — Deep Dive",
+   "text": "🔹 *Unicode Variation Selector Steganography*\n\n*The Idea:*\nUnicode has invisible characters called Variation Selectors (VS1-VS256) that normally select emoji/text variants. They are completely invisible but preserved in text.\n\n*How It Works:*\n1. Convert secret → UTF-8 bytes\n2. Each byte (0-255) maps to one VS character:\n   • Byte 0-15 → U+FE00 to U+FE0F (VS1-16)\n   • Byte 16-255 → U+E0100 to U+E01EF (VS17-256)\n3. Insert VS characters after each space in cover text\n\n*Capacity:* 1 byte per word boundary\nA 50-word sentence hides 50 bytes!\n\n*Why It's Better Than ZWC:*\n• ZWC: ~1 bit per character (6 chars = 1 byte)\n• VS: 1 byte per word boundary (8× higher capacity!)\n• Both are invisible, but VS carries more data\n\n*Robustness:*\nSurvives Telegram, Discord, most web forms. Destroyed by strict Unicode sanitizers.\n\n*Detection:*\nRequires scanning for U+FE00-U+FE0F and U+E0100-U+E01EF ranges. Invisible to casual inspection.",
+   "links": [
+    [
+     [
+      "⚡ Try It Now",
+      "vs_try"
+     ],
+     [
+      "📝 Text Methods",
+      "text_overview"
+     ]
+    ],
+    [
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "vs_try": {
+   "title": "⚡ Try Variation Selector Encoding",
+   "text": "⚡ *Try Variation Selector Encoding*\n\nReady to hide a message with maximum text capacity?\n\n*Step 1:* Send /encode\n*Step 2:* Choose \"Variation Selector\" method\n*Step 3:* Type your cover text (needs enough words)\n*Step 4:* Type your secret message\n\n*Capacity:* 1 byte per word boundary\nA 100-word cover text hides 100 bytes!\n\n*Tips:*\n• Longer cover text = more capacity\n• The output looks exactly like your cover text\n• Add /encrypt on for extra security\n\nTo decode: /decode and paste the text.\n\nTry it now! 👉 /encode",
+   "links": [
+    [
+     [
+      "🔹 Back to VS Theory",
+      "variation_selector"
+     ],
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "emoji_stego": {
+   "title": "🔹 Emoji Steganography — Deep Dive",
+   "text": "🔹 *Emoji Steganography*\n\n*The Idea:*\nEncode data in sequences of emoji from a fixed 64-emoji pool. Each emoji encodes 6 bits (64 values). Skin tone modifiers add 2 extra bits.\n\n*The Emoji Pool:*\n😀😂😍🤔😎🥳😱🤩🐶🐱🐸🦊🐻🐼🦁🐮🍎🍊🍋🍇🍓🍒🌽🥕⚽🏀🎾🏐🎱🎯🎮🎲🌹🌻🌸🍄⭐🌙☀️❄️🚗🚀✈️🚂🏠🗼🎡🎪❤️💔💯✅❌⚡🔥💧🎵🎸🥁🎺📱💻📷🔑\n\n*How It Works:*\n1. Convert secret → bytes → 6-bit chunks\n2. Each chunk selects an emoji from the pool\n3. Optionally add skin tone modifier (5 options)\n4. Terminator emoji marks end of data\n\n*Capacity:* ~1 byte per emoji\n20 emoji = 20 bytes hidden data\n\n*Output:* Pure emoji — no visible text at all!\nLooks like casual emoji usage.\n\n*Robustness:*\nPlatform-dependent. Different platforms may render emoji differently.",
+   "links": [
+    [
+     [
+      "⚡ Try It Now",
+      "emoji_try"
+     ],
+     [
+      "📝 Text Methods",
+      "text_overview"
+     ]
+    ],
+    [
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "emoji_try": {
+   "title": "⚡ Try Emoji Encoding",
+   "text": "⚡ *Try Emoji Steganography*\n\nHide a message in pure emoji!\n\n*Step 1:* Send /encode\n*Step 2:* Choose \"Emoji\" method\n*Step 3:* Type your secret message (no cover text needed)\n\nThe bot generates an emoji sequence encoding your secret.\n\n*Example:*\nSecret: \"Hi\"\nOutput: 😀🐶🐻🎉🔑 (example — actual emoji depend on data)\n\n*To decode:*\nSend /decode and paste the emoji sequence.\n\nTry it now! 👉 /encode",
+   "links": [
+    [
+     [
+      "🔹 Back to Emoji Theory",
+      "emoji_stego"
+     ],
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  },
+  "audio_lsb": {
+   "title": "🎵 Audio LSB — Deep Dive",
+   "text": "🎵 *Audio LSB Steganography*\n\n*The Idea:*\nAudio files (WAV) contain thousands of 16-bit samples per second. Changing the last bit of each sample is inaudible to humans.\n\n*How It Works:*\n1. Load WAV audio (16-bit PCM)\n2. Convert secret → bits\n3. First 32 samples: store payload length (header)\n4. Remaining samples: embed 1 bit per sample in LSB\n5. Save modified WAV\n\n*Capacity:*\n8kHz audio: ~1000 bytes/sec\n10-second clip: ~10KB hidden\n1-minute clip: ~60KB hidden\n\n*Robustness:*\nFragile — lost on re-encoding (MP3, Opus, AAC). Must send as WAV document on Telegram.\n\n*Detection:*\nDetectable by statistical analysis (chi-square, RS). Phase coding and spread spectrum are harder to detect.\n\n*Telegram Tip:*\nSend as 📎 document, NOT as voice message! Voice messages are re-encoded to Opus, destroying LSB data.\n\n*Try It:*\n• /audioencode — Hide text in a WAV file\n• /audiodecode — Extract hidden text from WAV\n• /audiodetect — Scan WAV for hidden data\n• /capacity — See capacity for all methods",
+   "links": [
+    [
+     [
+      "🖼️ Image Methods",
+      "image_overview"
+     ],
+     [
+      "🔙 Main Menu",
+      "main"
+     ]
+    ]
+   ]
+  }
+ },
+ "methods": {
+  "zwc": {
+   "name": "🔹 Zero-Width Characters",
+   "desc": "Hides data using invisible Unicode characters (U+200C, U+200D) inserted between letters of your cover text.\n\n*How it works:* Each bit of your secret becomes an invisible character.\n*Capacity:* ~1 bit per character of cover text\n*Robustness:* Survives copy-paste on Telegram, WhatsApp, web\n*Detection:* Can be found by scanning for U+200x characters\n\n✅ *Recommended method* — best balance of capacity and stealth."
+  },
+  "snow": {
+   "name": "🔹 Whitespace / SNOW",
+   "desc": "Hides data in trailing spaces and tabs at the end of each line.\n\n*How it works:* Space = bit 0, Tab = bit 1\n*Capacity:* 1 bit per line\n*Robustness:* Fragile — many editors strip trailing whitespace\n*Telegram note:* ⚠️ Only works inside code blocks (```)\n\nBased on the SNOW algorithm (Matthew Kwan, 1999)."
+  },
+  "acrostic": {
+   "name": "🔹 Acrostic / First-Letter",
+   "desc": "The first letter of each word spells out your secret message.\n\n*How it works:* Bot generates a sentence whose initials = your secret\n*Capacity:* 1 character per word\n*Robustness:* Survives any copy/reformat — purely structural\n*Limitation:* Cover text is generated, not user-provided\n\nOldest steganography technique — used since ancient Greece."
+  },
+  "homoglyph": {
+   "name": "🔹 Unicode Homoglyph",
+   "desc": "Replaces Latin letters with visually identical Cyrillic lookalikes.\n\n*How it works:* Normal 'a' = bit 0, Cyrillic 'а' = bit 1\n*Capacity:* 1 bit per substitutable letter (a, e, o, p, c, x)\n*Robustness:* Survives copy-paste; breaks if manually retyped\n*Detection:* Detectable by Unicode scanners\n\nHumans can't tell them apart. Machines can."
+  },
+  "image_lsb": {
+   "name": "🖼️ Image LSB (Least Significant Bit)",
+   "desc": "Hides text in the least significant bits of pixel colors.\n\n*How it works:* Each pixel's R, G, B values have their last bit replaced with secret data bits.\n*Capacity:* 3 bits per pixel (huge!)\n*Robustness:* Survives exact copy-paste; destroyed by compression\n*Telegram:* ⚠️ Must send as document (not photo) to preserve data\n\nA 512×512 image can hide ~96 KB of text!\n\nUse /imgencode to hide, /imgdecode to extract."
+  },
+  "variation_selector": {
+   "name": "🔹 Unicode Variation Selector",
+   "desc": "Hides data using invisible Unicode Variation Selectors (U+FE00–U+FE0F, U+E0100–U+E01EF).\n\n*How it works:* Each byte of the secret maps to one invisible VS character inserted after word boundaries.\n*Capacity:* 1 byte per word boundary — 8× higher than ZWC!\n*Robustness:* Survives copy-paste on Telegram, Discord, web\n*Detection:* Requires programmatic Unicode analysis\n\nThe text looks completely normal but carries hidden data.\n\n✅ *Best balance of capacity and stealth.*"
+  },
+  "emoji_stego": {
+   "name": "🔹 Emoji Steganography",
+   "desc": "Hides data in emoji sequences using a 64-emoji pool.\n\n*How it works:* Each emoji from a fixed pool encodes 6 bits. Skin tone modifiers add 2 extra bits per emoji.\n*Capacity:* ~8 bits per emoji (1 byte per emoji)\n*Robustness:* Platform-dependent rendering\n*Detection:* Looks like casual emoji usage\n\nOutput is pure emoji — no visible text at all!\n\nFun and visually innocuous."
+  },
+  "audio_lsb": {
+   "name": "🎵 Audio LSB",
+   "desc": "Hides text in the least significant bits of audio samples.\n\n*How it works:* Each 16-bit audio sample gets its LSB replaced with one bit of the secret.\n*Capacity:* ~1000 bytes per second of audio\n*Robustness:* Fragile — lost on re-encoding\n*Telegram:* ⚠️ Send as document to preserve quality\n\nWorks with WAV files. Great for hiding data in music or voice.\n\nUse /audioencode to hide, /audiodecode to extract."
+  }
+ },
+ "start": "🔐 *StegaBot* — Hide secrets in plain sight\n\nI use steganography to hide messages inside text and images. No AI, just pure math + cryptography.\n\n*Three ways to hide:*\n\n📝 *Text Steganography*\nHide secrets inside normal-looking text using 6 methods:\n• ZWC — zero-width characters between letters\n• SNOW — invisible whitespace/tabs at line ends\n• Acrostic — first letters of each word spell your secret\n• Homoglyph — swap similar-looking characters\n• Variation Selector — invisible Unicode VS chars (8× capacity!)\n• Emoji — hide data in emoji sequences\n\n🖼️ *Image Steganography*\nHide text inside PNG images using LSB encoding:\n• Standard mode — quick hide, no passphrase needed\n• 🔒 *Secure mode* — AES-128 encryption + scrambled pixels + PBKDF2 key derivation\n  No magic header, no detectable patterns, passphrase-protected\n🎵 *Audio Steganography*\nHide text inside WAV audio files using LSB encoding:\n• ~1KB capacity per second of audio\n• Send as document to preserve hidden data\n\n*Commands:*\n/encode — Hide a secret in text\n/decode — Extract a hidden text message\n/detect — Scan text for hidden data\n/imgencode — Hide text in an image\n/imgdecode — Extract hidden text from image\n/imgdetect — Scan image for hidden data\n/audioencode — Hide text in audio (WAV)\n/audiodecode — Extract hidden text from audio\n/audiodetect — Scan audio for hidden data\n/demo — Text steganography demo\n/imgdemo — Image steganography demo\n/methods — Learn about steganography methods\n/encrypt on|off — Toggle AES encryption for text\n/learn — 📚 Learning center (theory, deep dives)\n\n*Quick example:*\nThe text \"Hello world\" can hide \"hi\" using zero-width characters — looks identical but carries hidden data!\n\nTry /demo to see it in action 👇",
+ "capacity": "📊 *Steganography Capacity Guide*\n\n*Text Methods:*\n1️⃣ Zero-Width — 1 bit per character\n   100-char text → 12 bytes secret\n2️⃣ SNOW — 1 bit per line\n   100 lines → 12 bytes secret\n3️⃣ Acrostic — 1 character per word\n   50 words → 50 chars secret\n4️⃣ Homoglyph — 1 bit per substitutable letter\n   100 chars → ~12 bytes (depends on a,e,o,p,c,x count)\n5️⃣ Variation Selector — 1 byte per word boundary\n   50 words → 50 bytes secret\n6️⃣ Emoji — ~1 byte per emoji\n   100 emojis → ~100 bytes secret\n\n*Image Methods:*\n🖼️ Image LSB — 3 bits × depth per pixel\n   200×200 @ depth 1 → 14,992 chars\n   512×512 @ depth 1 → 96,000 chars\n   1024×768 @ depth 1 → 288,000 chars\n\n*Audio Methods:*\n🎵 Audio LSB — ~1,000 bytes per second\n   10s audio → 10,000 bytes\n   60s audio → 60,000 bytes\n\n💡 *Tips:*\n• Use /encode for text methods\n• Use /imgencode for image LSB\n• Use /audioencode for audio LSB\n• Longer cover = more capacity\n• Use encryption for sensitive data"
+}
